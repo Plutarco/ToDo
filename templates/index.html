@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My To-Do List</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>My To-Do List</h1>
+
+        <!-- Quick Add Form -->
+        <form class="add-form" action="{{ url_for('add') }}" method="POST">
+            <div class="form-row">
+                <input type="text" name="task" placeholder="New task..." required class="task-input">
+                <input type="text" name="comment" placeholder="Comment..." class="comment-input">
+                <input type="number" name="priority" placeholder="Priority" value="0" class="priority-input">
+                <button type="submit" class="btn btn-add">Add</button>
+            </div>
+        </form>
+
+        <!-- Filter and Sort Controls -->
+        <div class="controls">
+            <div class="filter-group">
+                <input type="text" id="filterInput" placeholder="Filter by comment..."
+                       value="{{ filter_comment }}" class="filter-input">
+                <button onclick="applyFilter()" class="btn btn-filter">Filter</button>
+                {% if filter_comment %}
+                <button onclick="clearFilter()" class="btn btn-clear">Clear</button>
+                {% endif %}
+            </div>
+            <div class="sort-group">
+                <span class="sort-label">Sort by:</span>
+                <a href="?sort=created_date&order={{ 'asc' if sort_by == 'created_date' and sort_order == 'desc' else 'desc' }}{% if filter_comment %}&filter={{ filter_comment }}{% endif %}"
+                   class="btn btn-sort {{ 'active' if sort_by == 'created_date' else '' }}">
+                    Date {{ '↑' if sort_by == 'created_date' and sort_order == 'asc' else '↓' if sort_by == 'created_date' else '' }}
+                </a>
+                <a href="?sort=priority&order={{ 'asc' if sort_by == 'priority' and sort_order == 'desc' else 'desc' }}{% if filter_comment %}&filter={{ filter_comment }}{% endif %}"
+                   class="btn btn-sort {{ 'active' if sort_by == 'priority' else '' }}">
+                    Priority {{ '↑' if sort_by == 'priority' and sort_order == 'asc' else '↓' if sort_by == 'priority' else '' }}
+                </a>
+                <a href="?sort=comment&order={{ 'asc' if sort_by == 'comment' and sort_order == 'desc' else 'desc' }}{% if filter_comment %}&filter={{ filter_comment }}{% endif %}"
+                   class="btn btn-sort {{ 'active' if sort_by == 'comment' else '' }}">
+                    Comment {{ '↑' if sort_by == 'comment' and sort_order == 'asc' else '↓' if sort_by == 'comment' else '' }}
+                </a>
+            </div>
+        </div>
+
+        <!-- Todo List -->
+        <div class="todo-list">
+            {% if todos %}
+            <div class="todo-header">
+                <span class="col-date">Created</span>
+                <span class="col-task">Task</span>
+                <span class="col-comment">Comment</span>
+                <span class="col-priority">Priority</span>
+                <span class="col-actions">Actions</span>
+            </div>
+            {% for todo in todos %}
+            <div class="todo-item" data-id="{{ todo.id }}">
+                <span class="col-date">{{ todo.created_date.strftime('%Y-%m-%d %H:%M') }}</span>
+                <span class="col-task" data-field="task">{{ todo.task }}</span>
+                <span class="col-comment" data-field="comment">{{ todo.comment }}</span>
+                <span class="col-priority" data-field="priority">{{ todo.priority }}</span>
+                <span class="col-actions">
+                    <button onclick="editTodo({{ todo.id }})" class="btn btn-edit">Edit</button>
+                    <button onclick="deleteTodo({{ todo.id }})" class="btn btn-delete">Delete</button>
+                </span>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="no-todos">No to-dos yet. Add one above!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h2>Edit To-Do</h2>
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label for="editTask">Task:</label>
+                <input type="text" id="editTask" required>
+            </div>
+            <div class="form-group">
+                <label for="editComment">Comment:</label>
+                <input type="text" id="editComment">
+            </div>
+            <div class="form-group">
+                <label for="editPriority">Priority:</label>
+                <input type="number" id="editPriority">
+            </div>
+            <div class="modal-buttons">
+                <button onclick="saveEdit()" class="btn btn-save">Save</button>
+                <button onclick="closeModal()" class="btn btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
