@@ -23,6 +23,41 @@ document.getElementById('filterInput').addEventListener('keypress', function(e) 
     }
 });
 
+// Toggle done status
+async function toggleDone(id) {
+    try {
+        const response = await fetch(`/toggle/${id}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            const result = await response.json();
+            const item = document.querySelector(`.todo-item[data-id="${id}"]`);
+            if (item) {
+                if (result.completed) {
+                    item.classList.add('completed');
+                } else {
+                    item.classList.remove('completed');
+                }
+            }
+        } else {
+            alert('Failed to update task status');
+            // Revert checkbox
+            const checkbox = document.querySelector(`.todo-item[data-id="${id}"] .done-checkbox`);
+            if (checkbox) checkbox.checked = !checkbox.checked;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to update task status');
+        // Revert checkbox
+        const checkbox = document.querySelector(`.todo-item[data-id="${id}"] .done-checkbox`);
+        if (checkbox) checkbox.checked = !checkbox.checked;
+    }
+}
+
 // Delete functionality
 async function deleteTodo(id) {
     if (!confirm('Are you sure you want to delete this task?')) {

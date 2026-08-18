@@ -51,6 +51,7 @@
         <div class="todo-list">
             {% if todos %}
             <div class="todo-header">
+                <span class="col-done">Done</span>
                 <span class="col-date">Created</span>
                 <span class="col-task">Task</span>
                 <span class="col-comment">Comment</span>
@@ -58,7 +59,11 @@
                 <span class="col-actions">Actions</span>
             </div>
             {% for todo in todos %}
-            <div class="todo-item" data-id="{{ todo.id }}">
+            <div class="todo-item {{ 'completed' if todo.completed else '' }}" data-id="{{ todo.id }}">
+                <span class="col-done">
+                    <input type="checkbox" class="done-checkbox" {{ 'checked' if todo.completed else '' }}
+                           onchange="toggleDone({{ todo.id }})" title="Mark as done">
+                </span>
                 <span class="col-date">{{ todo.created_date.strftime('%Y-%m-%d %H:%M') }}</span>
                 <span class="col-task" data-field="task">{{ todo.task }}</span>
                 <span class="col-comment" data-field="comment">{{ todo.comment }}</span>

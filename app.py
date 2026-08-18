@@ -19,6 +19,7 @@ class Todo(db.Model):
     task = db.Column(db.String(500), nullable=False)
     comment = db.Column(db.String(500), default='')
     priority = db.Column(db.Integer, default=0)
+    completed = db.Column(db.Boolean, default=False)
 
     def to_dict(self):
         return {
@@ -26,7 +27,8 @@ class Todo(db.Model):
             'created_date': self.created_date.strftime('%Y-%m-%d %H:%M'),
             'task': self.task,
             'comment': self.comment,
-            'priority': self.priority
+            'priority': self.priority,
+            'completed': self.completed
         }
 
 
@@ -111,6 +113,14 @@ def update(id):
 def get_todo(id):
     todo = Todo.query.get_or_404(id)
     return jsonify(todo.to_dict())
+
+
+@app.route('/toggle/<int:id>', methods=['POST'])
+def toggle_completed(id):
+    todo = Todo.query.get_or_404(id)
+    todo.completed = not todo.completed
+    db.session.commit()
+    return jsonify({'success': True, 'completed': todo.completed})
 
 
 if __name__ == '__main__':
